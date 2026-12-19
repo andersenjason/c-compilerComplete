@@ -1,0 +1,49 @@
+typedef enum {
+    // Structural & Literals
+    TOK_EOF = 0, TOK_IDENTIFIER, TOK_INT_LITERAL, TOK_FLOAT_LITERAL, TOK_STRING_LITERAL, TOK_CHAR_LITERAL,
+    
+    // Keywords (C89/C90 Core 32)
+    TOK_AUTO, TOK_BREAK, TOK_CASE, TOK_CHAR, TOK_CONST, TOK_CONTINUE, TOK_DEFAULT, TOK_DO, 
+    TOK_DOUBLE, TOK_ELSE, TOK_ENUM, TOK_EXTERN, TOK_FLOAT, TOK_FOR, TOK_GOTO, TOK_IF, 
+    TOK_INT, TOK_LONG, TOK_REGISTER, TOK_RETURN, TOK_SHORT, TOK_SIGNED, TOK_SIZEOF, TOK_STATIC, 
+    TOK_STRUCT, TOK_SWITCH, TOK_TYPEDEF, TOK_UNION, TOK_UNSIGNED, TOK_VOID, TOK_VOLATILE, TOK_WHILE,
+    
+    // Keywords (Modern Extensions: C99 / C11)
+    TOK_INLINE, TOK_RESTRICT, TOK_BOOL, TOK_COMPLEX, TOK_IMAGINARY, 
+    TOK_ATOMIC, TOK_THREAD_LOCAL, TOK_ALIGNAS, TOK_ALIGNOF, TOK_GENERIC, TOK_STATIC_ASSERT,
+
+    // Basic Punctuators & Accessors
+    TOK_LPAREN, TOK_RPAREN,     // ( )
+    TOK_LBRACE, TOK_RBRACE,     // { }
+    TOK_LBRACK, TOK_RBRACK,     // [ ]
+    TOK_SEMICOLON, TOK_COMMA,   // ; ,
+    TOK_DOT, TOK_ARROW,         // . ->
+    TOK_QUESTION, TOK_COLON,    // ? :
+    TOK_ELLIPSIS,               // ...
+
+    // Mathematical Operators
+    TOK_ASSIGN,                 // =
+    TOK_PLUS, TOK_MINUS,        // + -
+    TOK_STAR, TOK_SLASH,        // * /
+    TOK_MOD,                    // %
+    TOK_INCREMENT, TOK_DECREMENT, // ++ --
+
+    // Logical & Comparison Operators
+    TOK_EQ, TOK_NEQ,            // == !=
+    TOK_LT, TOK_GT,             // < >
+    TOK_LTE, TOK_GTE,           // <= >=
+    TOK_AND, TOK_OR, TOK_NOT,   // && || !
+
+    // Bitwise Operators
+    TOK_AMP, TOK_PIPE,          // & |
+    TOK_CARET, TOK_TILDE,       // ^ ~
+    TOK_LSHIFT, TOK_RSHIFT,     // << >>
+    
+    // All Compound Assignment Operators
+    TOK_ADD_ASSIGN, TOK_SUB_ASSIGN, // += -=
+    TOK_MUL_ASSIGN, TOK_DIV_ASSIGN, // *= /=
+    TOK_MOD_ASSIGN,                 // %=
+    TOK_AND_ASSIGN, TOK_OR_ASSIGN,  // &= |=
+    TOK_XOR_ASSIGN,                 // ^=
+    TOK_LSHIFT_ASSIGN, TOK_RSHIFT_ASSIGN // <<= >>=
+} TokenType;

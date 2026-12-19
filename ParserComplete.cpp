@@ -86,31 +86,25 @@ unique_ptr<ASTNode> parse_expression(Precedence minimum_binding_power) {
 unique_ptr<ASTNode> parse_statement();
 unique_ptr<ASTNode> parse_block() {
     match(TOKEN_LEFT_CURLYBRACE);
-    while(currentToken != TOKEN_RIGHT_CURLYBRACE) { 
+    while(currentToken.type != TOKEN_RIGHT_CURLYBRACE) { 
     auto body = parse_statement();
     }
     match(TOKEN_RIGHT_CURLYBRACE);
-    return make_unique<blockNode>();
+    return make_unique<BlockNode>(move(body));
 }    
 
-unique_ptr<ASNode> parse_if_statement() {
-    if (currentToken.type == TOKEN_KEYWORD && string(currentToken.lexeme) == "if") {
-    string type = currentToken.lexeme;
+unique_ptr<ASTNode> parse_if_statement() {
     advance();
-    if (currentToken.type == TOKEN_LEFT_PARENTHESIS) {
     match(TOKEN_LEFT_PARENTHESIS);
-    while (currentToken != TOKEN_RIGHT_PARENTHESIS) {
     auto expr = parse_expression(PREC_NONE);
-    }
     match(TOKEN_RIGHT_PARENTHESIS);
-    auto body = parse_block();
-    }
-    if (currentToken.type == TOKEN_KEYWORD && string(currentToken.lexeme) == "else") {
-    string type = currentToken.lexeme;
+    auto ifBody = parse_block();
+    unique_ptr<ASTNode> elseBody = nullptr;
+    if (currentToken.type == KEYWORD_ELSE) { 
     advance();
-    auto body =parse_block();
-    return make_unique<ifNode>(move(expr), move(body));
+    elseBody = parse_block();
     }
+    return make_unique<ifNode>(move(expr), move(ifBody), move(elseBody));
 }
 unique_ptr<ASTNode> parse_while_statement() {
     advance();
@@ -172,7 +166,7 @@ unique_ptr<ASTNode> parse_statement() {
     string type = currentToken.lexeme;
     advance();
     string name = currentToken.lexeme;
-    maaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaatch(TOKEaaaaaaaaaaaaaaaaaaaaaaaN_IDENTIFIER);
+    match(TOKEN_IDENTIFIER);
     if (currentTo   ken.type == TOKEN_LEFT_PARENTHESIS) {
     advance();
     vector<pair<string, string>>params;
