@@ -10,63 +10,58 @@
 
 
 enum TokenType {
-    TOKEN_EOF = 0,
-    TOKEN_ERROR,
-    TOKEN_KEYWORD,
-    TOKEN_IDENTIFIER,
-    TOKEN_NUMBER,
-    TOKEN_ASSIGN_OP,
-    TOKEN_ADDITION,
-    TOKEN_SUBTRACTION,
-    TOKEN_MULTIPLICATION,
-    TOKEN_DIVISION,
-    TOKEN_INCREMENT,
-    TOKEN_DECREMENT,
-    TOKEN_COMMENT,
-    TOKEN_INCREMENT_BY,
-    TOKEN_DECREMENT_BY,
-    TOKEN_MULTIPLY_ASSIGN,
-    TOKEN_DIVIDE_ASSIGN,
-    TOKEN_LESS_THAN,
-    TOKEN_GREATER_THAN,
-    TOKEN_SHIFT_RIGHT,
-    TOKEN_SHIFT_LEFT,
-    TOKEN_LESS_THAN_ASSIGN,
-    TOKEN_GREATER_THAN_ASSIGN, 
-    TOKEN_MODULO,
-    TOKEN_MODULO_ASSIGN,
-    TOKEN_LEFT_PARENTHESIS,
-    TOKEN_RIGHT_PARENTHESIS,
-    TOKEN_LEFT_CURLYBRACE,
-    TOKEN_RIGHT_CURLYBRACE,
-    TOKEN_LEFT_BRACKET,
-    TOKEN_RIGHT_BRACKET,
-    TOKEN_NOT,
-    TOKEN_NOT_EQUAL,
-    TOKEN_SEMICOLON,
-    TOKEN_EQUALITY, 
-    TOKEN_COMA, 
-    TOKEN_DOT,
-    TOKEN_ARROW, 
-    TOKEN_QUESTION, 
-    TOKEN_COLON, 
-    TOKEN_ELIPSIS,
-    TOKEN_STRING,
-        KEY_AUTO, KEY_BREAK, KEY_CASE, KEY_CHAR,
-    KEY_CONST, KEY_CONTINUE, KEY_DEFAULT, KEY_DO,
-    KEY_DOUBLE, KEY_ELSE, KEY_ENUM, KEY_EXTERN,
-    KEY_FLOAT, KEY_FOR, KEY_GOTO, KEY_IF,
-    KEY_INT, KEY_LONG, KEY_REGISTER, KEY_RETURN,
-    KEY_SHORT, KEY_SIGNED, KEY_SIZEOF, KEY_STATIC,
-    KEY_STRUCT, KEY_SWITCH, KEY_TYPEDEF, KEY_UNION,
-    KEY_UNSIGNED, KEY_VOID, KEY_VOLATILE, KEY_WHILE,
-    KEY_INLINE, KEY_RESTRICT, KEY_BOOL, KEY_COMPLEX,
-    KEY_IMAGINARY, KEY_ATOMIC, KEY_THREAD_LOCAL,
-    KEY_ALIGNAS, KEY_ALIGNOF, KEY_GENERIC,
-    KEY_STATIC_ASSERT,
-    TOKEN_LESS_EQUAL, TOKEN_GREATER_EQUAL
+    // Structural & Literals
+    TOKEN_EOF, TOKEN_IDENTIFIER, TOKEN_INT_LITERAL, TOKEN_FLOAT_LITERAL, TOKEN_STRING_LITERAL,
+    TOKEN_CHAR_LITERAL,
 
+    // Keywords (C89/C90 Core 32)
+    KEYWORD_AUTO, KEYWORD_BREAK, KEYWORD_CASE, KEYWORD_CHAR, KEYWORD_CONST, KEYWORD_CONTINUE, KEYWORD_DEFAULT,
+    KEYWORD_DO, KEYWORD_DOUBLE, KEYWORD_ELSE, KEYWORD_ENUM, KEYWORD_EXTERN, KEYWORD_FLOAT, KEYWORD_FOR,
+    KEYWORD_GOTO, KEYWORD_IF, KEYWORD_INT, KEYWORD_LONG, KEYWORD_REGISTER, KEYWORD_RETURN, KEYWORD_SHORT,
+    KEYWORD_SIGNED, KEYWORD_SIZEOF, KEYWORD_STATIC, KEYWORD_STRUCT, KEYWORD_SWITCH, KEYWORD_TYPEDEF,
+    KEYWORD_UNION,KEYWORD_UNSIGNED, KEYWORD_VOID, KEYWORD_VOLATILE, KEYWORD_WHILE,
+
+    // Keywords (Modern Extensions: C99 / C11)
+    KEYWORD_INLINE, KEYWORD_RESTRICT, KEYWORD_BOOL, KEYWORD_COMPLEX, KEYWORD_IMAGINARY,
+    KEYWORD_ATOMIC, KEYWORD_THREAD_LOCAL, KEYWORD_ALIGNAS, KEYWORD_ALIGNOF, KEYWORD_GENERIC, 
+    KEYWORD_STATIC_ASSERT,
+
+    // Basic Punctuators & Accessors
+    TOKEN_LEFT_PARENTHESIS, TOKEN_RIGHT_PARENTHESIS,     // ( )
+    TOKEN_LEFT_CURLYBRACE, TOKEN_RIGHT_CURLYBRACE,     // { }
+    TOKEN_LEFT_BRACKET, TOKEN_RIGHT_BRACKET,     // [ ]
+    TOKEN_SEMICOLON, TOKEN_COMMA,   // ; ,
+    TOKEN_DOT, TOKEN_ARROW,         // . ->
+    TOKEN_QUESTION, TOKEN_COLON,    // ? :
+    TOKEN_ELLIPSIS,               // ...
+
+    // Mathematical Operators
+    TOKEN_ASSIGN,                 // =
+    TOKEN_ADDITION, TOKEN_SUBTRACTION,        // + -
+    TOKEN_MULTIPLICATION, TOKEN_DIVISION,        // * /
+    TOKEN_MODULO,                    // %
+    TOKEN_INCREMENT, TOKEN_DECREMENT, // ++ --
+
+    // Logical & Comparison Operators
+    TOKEN_EQUAL, TOKEN_NOT_EQUAL,            // == !=
+    TOKEN_LESS_THAN, TOKEN_GREATER_THAN,             // < >
+    TOKEN_LESS_THAN_EQUAL, TOKEN_GREATER_THAN_EQUAL,           // <= >=
+    TOKEN_AND, TOKEN_OR, TOKEN_NOT,   // && || !
+
+    // Bitwise Operators
+    TOKEN_AMP, TOKEN_PIPE,          // & |
+    TOKEN_CARET, TOKEN_TILDE,       // ^ ~
+    TOKEN_LEFT_SHIFT, TOKEN_RIGHT_SHIFT,     // << >>
+
+    // All Compound Assignment Operators
+    TOKEN_ADDITION_ASSIGN, TOKEN_SUBTRACTION_ASSIGN, // += -=
+    TOKEN_MULTIPLY_ASSIGN, TOKEN_DIVISION_ASSIGN, // *= /=
+    TOKEN_MODULO_ASSIGN,                 // %=
+    TOKEN_AND_ASSIGN, TOKEN_OR_ASSIGN,  // &= |=
+    TOKEN_XOR_ASSIGN,                 // ^=
+    TOKEN_LEFT_SHIFT_ASSIGN, TOKEN_RIGHT_SHIFT_ASSIGN // <<= >>=
 };
+
 
 
 
@@ -161,8 +156,30 @@ struct BinaryOpNode : ASTNode {
 
 
 struct BlockNode : ASTNode {
-    
-}
+    std::vector<std::unique_ptr<ASTNode>> statements;
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "Block\n";
+        for (const auto& stmt : statements) {
+            if (stmt) stmt->print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        for(const auto& stmt : statements) {
+            if(stmt) {
+                stmt -> analyze(table);
+            }
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        for (const auto& stmt : statements) {
+            if (stmt) {
+                stmt -> generateIR(ctx);
+            }
+        }
+        return ""; 
+    }
+};
 
 
 struct IfNode : ASTNode {
@@ -170,61 +187,113 @@ struct IfNode : ASTNode {
     std::unique_ptr<ASTNode> ifBody;
     std::unique_ptr<ASTNode> elseBody;
     IfNode (std::unique_ptr<ASTNode> expr, std::unique_ptr<ASTNode> ifBody, std::unique_ptr<ASTNode> elseBody)
-        : expr(std::move(expr)), ifBody(std::move(ifBody)), elseBody(std::move(elseBody)) {}
+        : expr(std::move(expr)), ifBody(std::move(ifBody)), elseBody(std::move(elseBody)) {
+    }
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "If\n";
+        if (expr != nullptr) {
+            expr -> print(indent + 2);
+        }
+        if (ifBody != nullptr) {
+            ifBody -> print(indent + 2);
+        }
+        if (elseBody != nullptr) {
+            elseBody -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (expr != nullptr) {
+            expr -> analyze(table);
+        }
+        if (ifBody != nullptr) {
+            ifBody -> analyze(table);
+        }
+        if (elseBody != nullptr) {
+            elseBody -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (expr != nullptr) {
+            expr -> generateIR(ctx);
+        }
+        if (ifBody != nullptr) {
+            ifBody -> generateIR(ctx);
+        }
+        if (elseBody != nullptr) {
+            elseBody -> generateIR(ctx);
+        }
+        return "";
+    }
 };
-
-
+            
 struct WhileNode : ASTNode {
-    std::unique_ptr<ASTNode> conndition;
-    std::unique_ptr<ASTNode> body
+    std::unique_ptr<ASTNode> condition;
+    std::unique_ptr<ASTNode> body;
     WhileNode (std::unique_ptr<ASTNode> condition, std::unique_ptr<ASTNode> body)
         : condition(std::move(condition)), body(std::move(body)) {}
 };
 
 
 struct ForNode : ASTNode {
-
-}
-
-
+    std::unique_ptr<ASTNode> init;
+    std::unique_ptr<ASTNode> condition;
+    std::unique_ptr<ASTNode> increment;
+    std::unique_ptr<ASTNode> body;
+    ForNode (std::unique_ptr<ASTNode>init, std::unique_ptr<ASTNode>condition, std::unique_ptr<ASTNode>increment,
+            std::unique_ptr<ASTNode>body) 
+            : init(std::move(init)), condition(std::move(condition)), increment(std::move(increment)), 
+            body(std::move(body)) {}
+};
+            
 struct SwitchNode : ASTNode {
-
-}
-
+    std::unique_ptr<ASTNode> expr;
+    std::unique_ptr<ASTNode> body;
+    SwitchNode (std::unique_ptr<ASTNode> expr, std::unique_ptr<ASTNode> body)
+        : expr(std::move(expr)), body(std::move(body)) {}
+};
 
 struct CaseNode : ASTNode {
-
-}
+    std::unique_ptr<ASTNode> expr;
+    std::unique_ptr<ASTNode> stmt;
+    CaseNode (std::unique_ptr<ASTNode> expr, std::unique_ptr<ASTNode> stmt)
+        : expr(std::move(expr)), stmt(std::move(stmt)) {}
+};
 
 
 struct DefaultNode : ASTNode {
-
-}
+    std::unique_ptr<ASTNode> stmt;
+    DefaultNode (std::unique_ptr<ASTNode> stmt)
+        : stmt(std::move(stmt)) {}
+};
 
 
 struct DoWhileNode : ASTNode {
-
-}
+    std::unique_ptr<ASTNode> body;
+    std::unique_ptr<ASTNode> expr;
+    DoWhileNode (std::unique_ptr<ASTNode> body, std::unique_ptr<ASTNode> expr)
+        : body(std::move(body)), expr(std::move(expr)) {}
+};
 
 
 struct BreakNode : ASTNode {
 
-}
+};
 
 
 struct ContinueNode : ASTNode {
 
-}
+};
 
 
 struct GotoNode : ASTNode {
 
-}
+};
 
 
 struct LabelNode : ASTNode {
 
-}
+};
 
 
 
@@ -291,37 +360,7 @@ struct ReturnNode : ASTNode {
      }      
 };
 
-struct BlockNode : ASTNode {
-    std::vector<std::unique_ptr<ASTNode>> statements;
-    void print(int indent = 0) const override {
-        std::cout << std::string(indent, ' ') << "Block\n";
-        for (const auto& stmt : statements) {
-            if (stmt) stmt->print(indent + 2);
-        }
-    }
-    std::string analyze(symbolTable& table) override {
-        for(const auto& stmt : statements) {
-            if(stmt) {
-                stmt -> analyze(table);
-            }
-        }
-        return "void";
-    }
-    std::string generateIR(IRContext& ctx) override {
-        for (const auto& stmt : statements) {
-            if (stmt) {
-                stmt -> generateIR(ctx);
-            }
-        }
-        return "";        
-    }    
-};
-struct IfNode : ASTNode {
-    std::unique_ptr<ASTNode> cond, std::unique_ptr<ASTNode> thenB, std::unique_ptr<ASTNode> elseB
 
-    std::unique_ptr<ASTNode> condition(std::move(cond))
-    std::unique_ptr<ASTNode> thenBranch;
-    std::unique_ptr<ASTNode> elseBranch;
     
                      
 

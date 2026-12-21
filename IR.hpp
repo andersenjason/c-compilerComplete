@@ -36,6 +36,8 @@ void print()const {
         std::cout << instr.op << instr.arg1 << instr.arg2 << instr.result <<"\n";
     }
 }
-};   
+};
+
+   
 #endif
 

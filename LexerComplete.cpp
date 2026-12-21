@@ -8,59 +8,6 @@
 
 
 
-typedef enum {
-    // Structural & Literals
-    TOKEN_EOF = 0, TOKEN_IDENTIFIER, TOKEN_INT_LITERAL, TOKEN_FLOAT_LITERAL, TOKEN_STRING_LITERAL, TOKEN_CHAR_LITERAL,
-    
-    // Keywords (C89/C90 Core 32)
-    KEYWORD_AUTO, KEYWORD_BREAK, KEYWORD_CASE, KEYWORD_CHAR, KEYWORD_CONST, KEYWORD_CONTINUE, KEYWORD_DEFAULT, 
-    KEYWORD_DO, KEYWORD_DOUBLE, KEYWORD_ELSE, KEYWORD_ENUM, KEYWORD_EXTERN, KEYWORD_FLOAT, KEYWORD_FOR, KEYWORD_GOTO, 
-    KEYWORD_IF, KEYWORD_INT, KEYWORD_LONG, KEYWORD_REGISTER, KEYWORD_RETURN, KEYWORD_SHORT, KEYWORD_SIGNED, 
-    KEYWORD_SIZEOF, KEYWORD_STATIC, KEYWORD_STRUCT, KEYWORD_SWITCH, KEYWORD_TYPEDEF, KEYWORD_UNION,
-    KEYWORD_UNSIGNED, KEYWORD_VOID, KEYWORD_VOLATILE, KEYWORD_WHILE,               
-    
-    // Keywords (Modern Extensions: C99 / C11)
-    KEYWORD_INLINE, KEYWORD_RESTRICT, KEYWORD_BOOL, KEYWORD_COMPLEX, KEYWORD_IMAGINARY, 
-    KEYWORD_ATOMIC, KEYWORD_THREAD_LOCAL, KEYWORD_ALIGNAS, KEYWORD_ALIGNOF, KEYWORD_GENERIC, KEYWORD_STATIC_ASSERT,
-
-    // Basic Punctuators & Accessors
-    TOKEN_LEFT_PARENTHESIS, TOKEN_RIGHT_PARENTHESIS,     // ( )
-    TOKEN_LEFT_CURLYBRACE, TOKEN_RIGHT_CURLYBRACE,     // { }
-    TOKEN_LEFT_BRACKET, TOKEN_RIGHT_BRACKET,     // [ ]
-    TOKEN_SEMICOLON, TOKEN_COMMA,   // ; ,
-    TOKEN_DOT, TOKEN_ARROW,         // . ->
-    TOKEN_QUESTION, TOKEN_COLON,    // ? :
-    TOKEN_ELLIPSIS,               // ...
-
-    // Mathematical Operators
-    TOKEN_ASSIGN,                 // =
-    TOKEN_ADDITION, TOKEN_SUBTRACTION,        // + -
-    TOKEN_MULTIPLICATION, TOKEN_DIVISION,        // * /
-    TOKEN_MODULO,                    // %
-    TOKEN_INCREMENT, TOKEN_DECREMENT, // ++ --
-
-    // Logical & Comparison Operators
-    TOK_EQ, TOK_NEQ,            // == !=
-    TOK_LT, TOK_GT,             // < >
-    TOK_LTE, TOK_GTE,           // <= >=
-    TOK_AND, TOK_OR, TOK_NOT,   // && || !
-
-    // Bitwise Operators
-    TOK_AMP, TOK_PIPE,          // & |
-    TOK_CARET, TOK_TILDE,       // ^ ~
-    TOK_LSHIFT, TOK_RSHIFT,     // << >>
-    
-    // All Compound Assignment Operators
-    TOK_ADD_ASSIGN, TOK_SUB_ASSIGN, // += -=
-    TOK_MUL_ASSIGN, TOK_DIV_ASSIGN, // *= /=
-    TOK_MOD_ASSIGN,                 // %=
-    TOK_AND_ASSIGN, TOK_OR_ASSIGN,  // &= |=
-    TOK_XOR_ASSIGN,                 // ^=
-    TOK_LSHIFT_ASSIGN, TOK_RSHIFT_ASSIGN // <<= >>=
-} TokenType;
-
-
-
 
 std::vector<Token> token_stream;
 size_t line_number = 1;
@@ -126,7 +73,20 @@ void process_line(const std::string& line) {
             case ',': token_stream.push_back({ TOKEN_COMA, "," });              break;
             case '.': token_stream.push_back({ TOKEN_DOT, "." });              break;
             case '?': token_stream.push_back({ TOKEN_QUESTION, "?" });          break;
-            case ':': token_stream.push_back({ TOKEN_COLON, ":" });             break;
+            case ':': token_stream.push_back({ TOKEN_COLON, ":" });
+            case '.': 
+                if (idx + 1 == '.' && idx + 2 == '.') { 
+                    token_stream.push_back({TOKEN_ELYPSIS});
+                    advance(idx + 2)
+                }else{
+                    currentToken.type ==({ TOKEN_DOT});
+                } break;
+            case '&':
+                if (idx + 1 == &) {
+                    token_stream.push_back(match('=') ? Token{AND_ASSIGN}
+                }
+                if (idx == & && idx + 1 == &) {
+                    token_stream.push_back({TOKEN_AND}) : Token{TOKEN_AMP};        
 
             case '!': token_stream.push_back(match('=') ? Token{TOKEN_NOT_EQUAL, "!="} :
                 Token{TOKEN_NOT, "!"}); break;
@@ -193,10 +153,10 @@ Token getNextTokenFromLexer() {
 }
 add:
 
-elipsis
-and
+
+
 or
-amp
+
 pipe
 carat
 tilde
@@ -205,7 +165,6 @@ sub =
 mul =
 div =
 mod =
-and =
 or =
 xor =
 rshift =

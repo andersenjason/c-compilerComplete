@@ -85,12 +85,13 @@ unique_ptr<ASTNode> parse_expression(Precedence minimum_binding_power) {
 }
 unique_ptr<ASTNode> parse_statement();
 unique_ptr<ASTNode> parse_block() {
+    auto root = make_unique<BlockNode>();
     match(TOKEN_LEFT_CURLYBRACE);
     while(currentToken.type != TOKEN_RIGHT_CURLYBRACE) { 
-    auto body = parse_statement();
+        root -> statements.push_back(parse_statement());
     }
     match(TOKEN_RIGHT_CURLYBRACE);
-    return make_unique<BlockNode>(move(body));
+    return root;
 }    
 
 unique_ptr<ASTNode> parse_if_statement() {
@@ -124,7 +125,7 @@ unique_ptr<ASTNode> parse_for_statement() {
     match(TOKEN_RIGHT_PARENTHESIS);
     auto body = parse_block();
     return make_unique<forNode> (move(init), move(condition), move(increment), move(body));
-}            
+}
 
 unique_ptr<ASTNode> parse_switch_statement() {
     advance();
@@ -133,7 +134,7 @@ unique_ptr<ASTNode> parse_switch_statement() {
     match(TOKEN_RIGHT_PARENTHESIS);
     auto body = parse_block();
     return make_unique<switchNode>(move(expr), move(body));
-}    
+}
 
 unique_ptr<ASTNode> parse_case_statement() {
     advance();
@@ -141,33 +142,63 @@ unique_ptr<ASTNode> parse_case_statement() {
     match(TOKEN_COLON);
     auto stmt = parse_statement();
     return make_unique<caseNode>(move(expr), move(stmt));
-}    
+}
 
 unique_ptr<ASTNode> parse_default_statement() {
-    advance()
+    advance();
     match(TOKEN_COLON);
     auto stmt = parse_statement();
     return make_unique<defaultNode>(move(stmt));
-}    
-        
+}
+
 unique_ptr<ASTNode> parse_dowhile_statement() {
+    advance();
+    auto body = parse_block();
+    match(KEYWORD_WHILE);
+    match(TOKEN_LEFT_PARENTHESIS);
+    auto expr = parse_expression(PREC_NONE);
+    match(TOKEN_RIGHT_PARENTHESIS);
+    match(TOKEN_SEMICOLON);
+    return make_unique<DoWhileNode>(move(body), move(expr));
+}
 
 unique_ptr<ASTNode> parse_break_statement() {
+    advance();
+    match(TOKEN_SEMICOLON);
+    return make_unique<BreakNode>();
+}
 
 unique_ptr<ASTNode> parse_continue_statement() {
+    advance();
+    match(TOKEN_SEMICOLON);
+    return make_unique<ContinueNode>();
+}
 
 unique_ptr<ASTNode> parse_goto_statement() {
+    if (currentToken.type == KEYWORD_GOTO)
+    string name = curentToken.lesxeme
+    advance();
+    match(TOKEN_IDENTIFIER);
+    match(TOKEN_SEMICOLON);
+    return make_unique<GotoNode>();
+}
 
-unique_ptr<ASTNode> parse_label_statement() {
+unique_ptr<ASTNode> parse_Label_statement() {
+    currenToken.type == TOKEN_IDENTIFIER;
+    string name = currentToken.lexeme;
+    advance();
+    match(TOKEN_COLON);
+    auto stmt = parse_statement();
+    return make_unique<LabelNode>(name, move(stmt));
+}
 
-        
 unique_ptr<ASTNode> parse_statement() {
     if (currentToken.type == TOKEN_KEYWORD && string(currentToken.lexeme) == "int") {
     string type = currentToken.lexeme;
     advance();
     string name = currentToken.lexeme;
     match(TOKEN_IDENTIFIER);
-    if (currentTo   ken.type == TOKEN_LEFT_PARENTHESIS) {
+    if (currentToken.type == TOKEN_LEFT_PARENTHESIS) {
     advance();
     vector<pair<string, string>>params;
     if (currentToken.type != TOKEN_RIGHT_PARENTHESIS) {
@@ -199,16 +230,47 @@ unique_ptr<ASTNode> init = nullptr;
     init = parse_expression(PREC_NONE);
     }
     match(TOKEN_LEFT_PARENTHESIS)
-    match(TOKEN_SEMICOLON);
+ 
+   match(TOKEN_SEMICOLON);
     // type, name, move(init); from Common.hpp
     return make_unique<VarDeclNode>(type, name, move(init));
     }
-    if (currentToken.type == TOKEN_KEYWORD && string(currentToken.lexeme) == "return") {
+    if (currentToken.type == KEYWORD_RETURN) {
     advance();
     auto expr = parse_expression(PREC_NONE);
     match(TOKEN_SEMICOLON);
     return make_unique<ReturnNode>(move(expr));
     }
+    if (currentToken.type == KEYWORD_IF) {
+        return parse_if_statement();
+    }
+    if (currentToken.type == KEYWORD_WHILE) {
+        return parse_while_statement();
+    }
+    if (currentToken.type == KEYWORD_FOR) {
+        return parse_for_statement();
+    }
+    if (currentToken.type == KEYWORD_SWITCH) {
+        return parse_switch_statement();
+    }    
+    if (currentToken.type == KEYWORD_CASE) {
+        return parse_case_statement();
+    }    
+    if (currentToken.type == KEYWORD_DEFAULT) {
+        return parse_default_statement();
+    }    
+    if (currentToken.type == KEYWORD_DO) {
+        return parse_do_statement();
+    }
+    if (currentToken.type == KEYWOR_BREAK) {
+        return parse_break_statement();
+    }
+    if (currentToken.type == KEYWORD_CONTINUE) {
+        return parse_continue_statement();
+    }
+    if (currentToken.type == KEYWORD_GOTO) {
+        return parse_goto_statement();
+    }                                
     auto expr = parse_expression(PREC_NONE);
     match(TOKEN_SEMICOLON);
     return expr;
