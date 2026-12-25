@@ -1,5 +1,6 @@
 #ifndef COMMON_H
 #define COMMON_H
+#include <iostream>
 #include <string>
 #include <memory>
 #include <vector>
@@ -36,7 +37,7 @@ enum TokenType {
     TOKEN_ELLIPSIS,               // ...
 
     // Mathematical Operators
-    TOKEN_ASSIGN,                 // =
+    TOKEN_ASSIGN_OP,                 // =
     TOKEN_ADDITION, TOKEN_SUBTRACTION,        // + -
     TOKEN_MULTIPLICATION, TOKEN_DIVISION,        // * /
     TOKEN_MODULO,                    // %
@@ -232,8 +233,34 @@ struct WhileNode : ASTNode {
     std::unique_ptr<ASTNode> body;
     WhileNode (std::unique_ptr<ASTNode> condition, std::unique_ptr<ASTNode> body)
         : condition(std::move(condition)), body(std::move(body)) {}
-};
-
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent,' ') << "while\n";
+        if (condition != nullptr) {
+            condition -> print(indent + 2);
+        }
+        if (body != nullptr) {
+            body -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (condition != nullptr) {
+            condition -> analyze(table);
+        }
+        if (body != nullptr) {
+            body -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (condition != nullptr) {
+            condition -> generateIR(ctx);
+        }
+        if (body != nullptr) {
+            body -> generateIR(ctx);
+        }
+        return "";
+    }
+};        
 
 struct ForNode : ASTNode {
     std::unique_ptr<ASTNode> init;
@@ -244,13 +271,85 @@ struct ForNode : ASTNode {
             std::unique_ptr<ASTNode>body) 
             : init(std::move(init)), condition(std::move(condition)), increment(std::move(increment)), 
             body(std::move(body)) {}
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "for\n";
+        if (init != nullptr) {
+            init -> print(indent + 2);
+        }
+        if (condition != nullptr) {
+            condition -> print(indent + 2);
+        }
+        if (increment != nullptr) {
+            increment -> print(indent + 2);
+        }
+        if (body != nullptr) {
+            body -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (init != nullptr) {
+            init -> analyze(table);
+        }
+        if (condition != nullptr) {
+            condition -> analyze(table);
+        }
+        if (increment != nullptr) {
+            increment -> analyze(table);
+        }
+        if (body != nullptr) {
+            body -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (init != nullptr) {
+            init -> generateIR(ctx);
+        }
+        if (condition != nullptr) {
+            condition -> generateIR(ctx);
+        }
+        if (increment != nullptr) {
+            increment -> generateIR(ctx);
+        }
+        if (body != nullptr) {
+            body -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
-            
+
 struct SwitchNode : ASTNode {
     std::unique_ptr<ASTNode> expr;
     std::unique_ptr<ASTNode> body;
     SwitchNode (std::unique_ptr<ASTNode> expr, std::unique_ptr<ASTNode> body)
         : expr(std::move(expr)), body(std::move(body)) {}
+    void print(int indent = 0)const override {
+        std::cout << std::string(indent, ' ') << "switch\n";
+        if (expr != nullptr) {
+            expr -> print(indent + 2);
+        }
+        if (body != nullptr) {
+            body -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (expr != nullptr) {
+            expr -> analyze(table);
+        }
+        if (body != nullptr) {
+            body -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (expr != nullptr) {
+            expr -> generateIR(ctx);
+        }
+        if (body != nullptr) {
+            body -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
 
 struct CaseNode : ASTNode {
@@ -258,46 +357,188 @@ struct CaseNode : ASTNode {
     std::unique_ptr<ASTNode> stmt;
     CaseNode (std::unique_ptr<ASTNode> expr, std::unique_ptr<ASTNode> stmt)
         : expr(std::move(expr)), stmt(std::move(stmt)) {}
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "case\n";
+        if (expr != nullptr) {
+            expr -> print(indent + 2);
+        }
+        if (stmt != nullptr) {
+            stmt -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (expr != nullptr) {
+            expr -> analyze(table);
+        }
+        if (stmt != nullptr) {
+            stmt -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (expr != nullptr) {
+            expr -> generateIR(ctx);
+        }
+        if (stmt != nullptr) {
+            stmt -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
-
 
 struct DefaultNode : ASTNode {
     std::unique_ptr<ASTNode> stmt;
     DefaultNode (std::unique_ptr<ASTNode> stmt)
         : stmt(std::move(stmt)) {}
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "default\n";
+        if (stmt != nullptr) {
+            stmt -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (stmt != nullptr) {
+            stmt -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (stmt != nullptr) {
+            stmt -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
-
 
 struct DoWhileNode : ASTNode {
     std::unique_ptr<ASTNode> body;
     std::unique_ptr<ASTNode> expr;
     DoWhileNode (std::unique_ptr<ASTNode> body, std::unique_ptr<ASTNode> expr)
         : body(std::move(body)), expr(std::move(expr)) {}
+    void print(int indent = 0)const override {
+        std::cout << std::string(indent, ' ') << "do\n";
+        if (body != nullptr) {
+            body -> print(indent + 2);
+        }
+        if (expr != nullptr) {
+            expr -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (body != nullptr) {
+            body -> analyze(table);
+        }
+        if (expr != nullptr) {
+            expr -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (body != nullptr) {
+            body -> generateIR(ctx);
+        }
+        if (expr != nullptr) {
+            expr -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
-
 
 struct BreakNode : ASTNode {
-
+    std::unique_ptr<ASTNode> stmt;
+    BreakNode (std::unique_ptr<ASTNode> stmt)
+        :stmt(std::move(stmt)) {}
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "break\n";
+        if (stmt != nullptr) {
+            stmt -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (stmt != nullptr) {
+            stmt -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (stmt != nullptr) {
+            stmt -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
-
 
 struct ContinueNode : ASTNode {
-
+    std::unique_ptr<ASTNode> stmt;
+    ContinueNode (std::unique_ptr<ASTNode> stmt)
+        : stmt(std::move(stmt)) {}
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "continue\n";
+        if (stmt != nullptr) {
+            stmt -> print(indent + 2);
+        }
+    }    
+    std::string analyze(symbolTable& table) override {
+        if (stmt != nullptr) {
+            stmt -> analyze(table);
+        }    
+        return "void";
+    }    
+    std::string generateIR(IRContext& ctx) override {
+        if (stmt != nullptr) {
+            stmt -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
-
 
 struct GotoNode : ASTNode {
-
+    std::unique_ptr<ASTNode> stmt;
+    GotoNode (std::unique_ptr<ASTNode> stmt)
+        : stmt(std::move(stmt)) {}
+    void print (int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "goto\n";
+        if (stmt != nullptr) {
+            stmt -> print(indent + 2);
+        }
+    }    
+    std::string analyze(symbolTable& table) override {
+        if (stmt != nullptr) {
+            stmt -> analyze(table);
+        }    
+        return "void";
+    }    
+    std::string generateIR(IRContext& ctx) override {
+        if (stmt != nullptr) {
+            stmt -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
-
 
 struct LabelNode : ASTNode {
-
+    std::unique_ptr<ASTNode> stmt;
+    LabelNode(std::unique_ptr<ASTNode> stmt)
+        : stmt(std::move(stmt)) {}
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "Label\n";
+        if (stmt != nullptr) {
+            stmt -> print(indent + 2);
+        }
+    }    
+    std::string analyze(symbolTable& table) override {
+        if (stmt != nullptr) {
+            stmt -> analyze(table);
+        }    
+        return "void";
+    }    
+    std::string generateIR(IRContext& ctx) override {
+        if (stmt != nullptr) {
+            stmt -> generateIR(ctx);
+        }
+        return " ";
+    }
 };
-
-
-
-
 
 struct VarDeclNode : ASTNode {
     std::string type;
@@ -332,6 +573,31 @@ struct VarDeclNode : ASTNode {
         return name;
     }        
 };
+struct FunctionDeclNode : ASTNode {
+    std::string type;
+    std::string name;
+    std::unique_ptr<ASTNode> body;
+    FunctionDeclNode(std::string t, std::string n, std::unique_ptr<ASTNode> body)
+        : type(t), name(n), body(std::move(body)) {}
+    void print(int indent = 0) const override {
+        std::cout << std::string(indent, ' ') << "FunctionDecl(" << type << " " << name << ")\n";
+        if (body) {
+            body -> print(indent + 2);
+        }
+    }
+    std::string analyze(symbolTable& table) override {
+        if (body) {
+            body -> analyze(table);
+        }
+        return "void";
+    }
+    std::string generateIR(IRContext& ctx) override {
+        if (body) {
+            body -> generateIR(ctx);
+        }
+        return " ";
+    }
+};             
 
 struct ReturnNode : ASTNode {
     std::unique_ptr<ASTNode> expression;
